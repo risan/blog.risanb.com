@@ -83,7 +83,7 @@ for (const file of files) {
   const expected = `<script defer src="https://stats.risanb.com/script.js" data-site="blog.risanb.com"${isNotFound ? ' data-auto="false" data-missing' : ''}>`;
 
   // Pages that only redirect have no analytics script.
-  if ((trackers.length > 0 || isNotFound) && trackers.join('\n') !== expected) {
+  if (!html.includes('http-equiv="refresh"') && trackers.join('\n') !== expected) {
     problems.push(`${page}: expected the analytics script ${expected}, got: ${trackers.join(' ') || '(none)'}`);
   }
 
