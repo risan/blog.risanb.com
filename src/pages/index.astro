@@ -82,6 +82,8 @@ const sortedTags = [...terms.entries()].sort((a, b) => b[1] - a[1] || a[0].local
           Di sini saya menyimpan cerita perjalanan, foto, buku-buku dari masa ketika saya lebih rajin membaca, dan hal-hal kecil yang ingin saya tulis. Saya ingin mulai menambah cerita baru di sampingnya, kalau bisa sebelum rencana perjalanan berikutnya bertambah lagi.
         </p>
       </div>
+
+      <a class="home-intro-more" href="/tentang/">Selengkapnya tentang saya →</a>
     </section>
 
     {/* Dua Kolom: Sorotan Utama & Tulisan Terkini */}
@@ -239,6 +241,28 @@ const sortedTags = [...terms.entries()].sort((a, b) => b[1] - a[1] || a[0].local
     padding: 0 8px;
   }
 
+  .home-intro-more {
+    display: none;
+  }
+
+  /* Phones: the posts are what people came for, so the intro keeps only its opening. */
+  @media (max-width: 767px) {
+    .home-intro-spread p:not(:first-of-type) {
+      display: none;
+    }
+
+    .home-intro-photo {
+      aspect-ratio: 2 / 1;
+    }
+
+    .home-intro-more {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: 1rem;
+    }
+  }
+
   /* Dua Kolom: Sorotan Utama & Tulisan Terkini */
   .home-columns {
     display: grid;
@@ -267,10 +291,10 @@ const sortedTags = [...terms.entries()].sort((a, b) => b[1] - a[1] || a[0].local
 
   .eyebrow-pill {
     font-family: var(--font-mono);
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--terra);
+    color: var(--terra-deep);
     background: var(--sand-2);
     padding: 3px 10px;
     border-radius: 999px;
