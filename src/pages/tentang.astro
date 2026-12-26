@@ -1,18 +1,25 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import workOutdoor from '../assets/work-outdoor.jpg';
+import { breadcrumbs, profilePage } from '../lib/structured-data';
 ---
 
 <BaseLayout
   title="Tentang — Risan Bagja"
   description="Nama saya Risan Bagja Pradana. Catatan tentang perjalanan, buku, dan hal-hal di luar pemrograman."
+  structuredData={[profilePage, breadcrumbs([['Tentang', '/tentang/']])]}
 >
   <div class="shell">
     <figure style="margin: 40px auto 0; max-width: 740px;">
       <div
         style="border-radius: 4px; overflow: hidden; background: var(--sand-2); aspect-ratio: 16 / 8; box-shadow: 0 6px 24px rgba(42, 31, 23, 0.08);"
       >
-        <img
-          src="/img/work-outdoor.jpg"
+        <Image
+          src={workOutdoor}
+          width={740}
+          loading="eager"
+          fetchpriority="high"
           alt="Risan Bagja sedang duduk di luar ruangan"
           style="width: 100%; height: 100%; object-fit: cover; object-position: center 25%; display: block;"
         />
@@ -28,7 +35,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <h1
         style="font-family: var(--font-disp); font-weight: 500; font-size: clamp(2.5rem, 6vw, 3.75rem); line-height: 1.05; letter-spacing: -0.03em; margin: 0;"
       >
-        Yang Sempat Saya Tulis
+        Tentang Saya
       </h1>
       <div
         style="width: 52px; height: 3px; background: var(--terra); border-radius: 2px; margin: 36px 0 0;"

@@ -59,10 +59,19 @@ src/layouts/           BaseLayout + PostLayout
 src/pages/             home, /<slug>/ posts, tags, categories, rss, search.json
 src/lib/               remark/rehype plugins, Shiki theme, text helpers
 src/scripts/river/     the homepage river: raw WebGL2 scene in a tilted isometric view, loaded only near the viewport
-static/                favicon, robots.txt, _redirects, river/ textures
+static/                favicon, robots.txt, _redirects, _headers, river/ textures
 scripts/check-site.mjs post-build verification
 wrangler.jsonc         Cloudflare Workers deploy config (static assets only)
 ```
+
+## SEO
+
+- A post's description comes from its `description` frontmatter, or else from its
+  opening sentences. Write one by hand for a post that should do well in search.
+- `BaseLayout` writes the meta tags; `src/lib/structured-data.ts` holds the JSON-LD.
+- The sitemap reads the built pages: a `noindex` page is left out, and a post's
+  `lastmod` (or `date`) becomes its last-modified date. Set `lastmod` after a real edit.
+- Tag pages with fewer than three posts are `noindex`.
 
 ## Notes on the migration
 

@@ -7,6 +7,7 @@ import TagIcon from '../components/TagIcon.astro';
 import RiverScene from '../components/RiverScene.astro';
 import ViaductScene from '../components/ViaductScene.astro';
 import { postHref } from '../lib/posts';
+import { person, website } from '../lib/structured-data';
 import risanPhoto from '../assets/risan.webp';
 
 const posts = (await getCollection('blog')).sort(
@@ -41,8 +42,9 @@ const sortedTags = [...terms.entries()].sort((a, b) => b[1] - a[1] || a[0].local
 ---
 
 <BaseLayout
-  title="Risan Bagja"
+  title="Risan Bagja — Catatan Perjalanan, Foto, dan Tulisan"
   description="Jurnal pribadi, catatan perjalanan, dan cerita-cerita yang patut diingat dari Risan Bagja."
+  structuredData={[website, person]}
 >
   <div class="shell">
     {/* Bold Intro Header & Magazine 2-Column Spread with Photo */}
@@ -86,7 +88,7 @@ const sortedTags = [...terms.entries()].sort((a, b) => b[1] - a[1] || a[0].local
     <div class="home-columns">
       <section class="section-block">
         <div class="sechead">
-          <h3>Sorotan Utama</h3>
+          <h2>Sorotan Utama</h2>
           <span class="eyebrow-pill">Pilihan</span>
         </div>
         <PostList posts={featuredPosts} />
@@ -94,7 +96,7 @@ const sortedTags = [...terms.entries()].sort((a, b) => b[1] - a[1] || a[0].local
 
       <section class="section-block">
         <div class="sechead">
-          <h3>Tulisan Terkini</h3>
+          <h2>Tulisan Terkini</h2>
           <a href="/arsip/">Semua ({posts.length}) →</a>
         </div>
         <PostList posts={recentPosts} />
@@ -104,7 +106,7 @@ const sortedTags = [...terms.entries()].sort((a, b) => b[1] - a[1] || a[0].local
       photoPosts.length > 0 && (
         <section class="section-block" style="margin-top: 64px;">
           <div class="sechead">
-            <h3>Galeri Foto</h3>
+            <h2>Galeri Foto</h2>
             <a href="/categories/photos/">Lihat semua →</a>
           </div>
           <div class="strip">
@@ -133,7 +135,7 @@ const sortedTags = [...terms.entries()].sort((a, b) => b[1] - a[1] || a[0].local
     {/* Section: Tag Clouds */}
     <section class="section-block" style="margin-top: 72px;">
       <div class="sechead">
-        <h3>Tags</h3>
+        <h2>Tags</h2>
         <a href="/tags/">Semua tag →</a>
       </div>
       <div class="tag-cloud">

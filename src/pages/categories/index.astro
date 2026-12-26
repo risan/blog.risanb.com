@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { CATEGORY_LABELS } from '../../lib/posts';
+import { breadcrumbs } from '../../lib/structured-data';
 
 const posts = await getCollection('blog');
 
@@ -12,7 +13,11 @@ for (const post of posts) {
 const sorted = [...terms.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 ---
 
-<BaseLayout title="Kategori — Risan Bagja" description="Jelajahi catatan berdasarkan kategori.">
+<BaseLayout
+  title="Kategori — Risan Bagja"
+  description="Semua catatan Risan Bagja menurut kategori: cerita perjalanan, tulisan, catatan harian, dan foto."
+  structuredData={[breadcrumbs([['Kategori', '/categories/']])]}
+>
   <div class="shell">
     <div class="page-head">
       <h1>Kategori Catatan</h1>
@@ -27,7 +32,7 @@ const sorted = [...terms.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCom
             <li>
               <a href={`/categories/${name}/`} class="no-thumb">
                 <span>
-                  <h4>{label}</h4>
+                  <h2>{label}</h2>
                   <span class="when">{count} catatan</span>
                 </span>
               </a>
