@@ -7,6 +7,7 @@ import tailwindcss from '@tailwindcss/vite';
 import expressiveCode from 'astro-expressive-code';
 import { unified } from '@astrojs/markdown-remark';
 import { rehypeFigure } from './src/lib/rehype-figure.mjs';
+import { remarkCoverImage } from './src/lib/remark-cover-image.mjs';
 import { remarkHugoShortcodes } from './src/lib/remark-hugo-shortcodes.mjs';
 import { monographLight } from './src/lib/shiki-monograph.mjs';
 
@@ -62,7 +63,7 @@ export default defineConfig({
   markdown: {
     // Configured on the unified processor explicitly (Astro 7+ default processor is Sätteri).
     processor: unified({
-      remarkPlugins: [remarkHugoShortcodes],
+      remarkPlugins: [remarkCoverImage, remarkHugoShortcodes],
       remarkRehype: { footnoteLabel: 'Catatan kaki', footnoteBackLabel: 'Kembali ke teks' },
       rehypePlugins: [
         [
