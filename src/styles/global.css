@@ -21,7 +21,7 @@
   --color-sand-2: #f5ecdd;
   --color-card: #fffcf6;
   --color-ink: #2a1f17;
-  --color-muted: #8a7a68;
+  --color-muted: #75654f;
   --color-rule: #e9dcc7;
   --color-terra: #b4552d;
   --color-terra-soft: #d98a66;
@@ -40,9 +40,11 @@
   --sand-2: #f5ecdd;
   --card: #fffcf6;
   --ink: #2a1f17;
-  --muted: #8a7a68;
+  --muted: #75654f;
   --rule: #e9dcc7;
   --terra: #b4552d;
+  /* Terracotta text on --sand-2, where --terra is only 4.19:1. */
+  --terra-deep: #a34a25;
   --terra-soft: #d98a66;
   --espresso: #2b211b;
 
@@ -269,8 +271,7 @@ header.masthead > .shell {
   font-size: 0.75rem;
   letter-spacing: 0.24em;
   text-transform: uppercase;
-  /* --muted is 3.85:1 on sand; this small text needs 4.5:1. */
-  color: #75654f;
+  color: var(--muted);
 }
 
 .tagline::before,
@@ -285,7 +286,12 @@ nav.journal {
   margin-top: 20px;
   border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
-  padding: 14px 0;
+  padding: 9px 0;
+  display: flex;
+  gap: 28px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
 }
 
 nav.journal ul {
@@ -300,6 +306,9 @@ nav.journal ul {
 }
 
 nav.journal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
   font-family: var(--font-body);
   font-size: 0.875rem;
   letter-spacing: 0.08em;
@@ -311,8 +320,8 @@ nav.journal a {
 
 nav.journal a[aria-current='page'] {
   color: var(--terra);
-  border-bottom: 2px solid var(--terra);
-  padding-bottom: 2px;
+  text-decoration: underline 2px var(--terra);
+  text-underline-offset: 7px;
 }
 
 nav.journal a:hover {
@@ -325,7 +334,7 @@ nav.journal a:hover {
   border-radius: 999px;
   padding: 4px 12px;
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
   color: var(--muted);
   cursor: pointer;
@@ -336,8 +345,7 @@ nav.journal a:hover {
 }
 .journal-search-btn kbd {
   font-family: inherit;
-  font-size: 0.625rem;
-  opacity: 0.75;
+  font-size: 0.75rem;
 }
 @media (hover: none) {
   .journal-search-btn kbd {
@@ -348,6 +356,10 @@ nav.journal a:hover {
   color: var(--ink);
   border-color: var(--muted);
   background: var(--sand-2);
+}
+
+.menu-toggle {
+  display: none;
 }
 
 /* ------------------------------------------------------------- progress --- */
@@ -430,6 +442,43 @@ nav.journal a:hover {
   text-wrap: balance;
 }
 
+/* Top corner, clear of the title; the dark backing keeps it readable on any photo. */
+.hero-zoom {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  min-height: 36px;
+  padding: 4px 14px;
+  border: 1px solid rgba(255, 251, 244, 0.45);
+  border-radius: 999px;
+  background: rgba(20, 15, 11, 0.72);
+  color: #fffbf4;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  cursor: zoom-in;
+}
+
+.hero-zoom:hover {
+  background: rgba(20, 15, 11, 0.9);
+}
+
+.hero-zoom:focus-visible {
+  outline: 2px solid #fffbf4;
+}
+
+@media (max-width: 820px) {
+  .hero-zoom {
+    min-height: 44px;
+  }
+}
+
+@media (scripting: none) {
+  .hero-zoom {
+    display: none;
+  }
+}
+
 /* --------------------------------------------- post sheet & article --- */
 
 .sheet {
@@ -486,6 +535,16 @@ nav.journal a:hover {
   text-transform: none;
   letter-spacing: 0;
   font-size: 0.9375rem;
+}
+
+.age-note {
+  margin: 24px 0 0;
+  padding-left: 14px;
+  border-left: 2px solid var(--terra-soft);
+  font-size: 0.875rem;
+  font-style: italic;
+  line-height: 1.6;
+  color: var(--muted);
 }
 
 .journal-content {
@@ -623,7 +682,8 @@ nav.journal a:hover {
   border-radius: 4px;
   box-shadow: 0 4px 20px rgba(42, 31, 23, 0.08);
 }
-.journal-content figure figcaption {
+.journal-content figure figcaption,
+.journal-content .cover-caption {
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   font-size: 0.875rem;
   font-weight: 400;
@@ -664,6 +724,16 @@ nav.journal a:hover {
 .journal-content figure img:hover,
 .journal-content > img:hover {
   box-shadow: 0 6px 24px rgba(42, 31, 23, 0.14);
+}
+
+.journal-content [data-zoomable]:focus-visible {
+  outline: 3px solid var(--terra);
+  outline-offset: 2px;
+  z-index: 2;
+}
+
+.journal-content .media-gallery .gallery-item:focus-visible .gallery-caption {
+  opacity: 1;
 }
 
 /* Breakout wider than paragraphs for single images, galleries, and video embeds */
@@ -975,7 +1045,7 @@ nav.journal a:hover {
 }
 .tags-pills a:hover {
   border-color: var(--terra-soft);
-  color: var(--terra);
+  color: var(--terra-deep);
 }
 /* Tag Cloud & Tag Pills */
 .tag-cloud {
@@ -1026,9 +1096,8 @@ nav.journal a:hover {
 }
 
 .tag-pill--lg .tag-count {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--muted);
-  opacity: 0.85;
 }
 
 /* Tag SVG icons */
@@ -1059,6 +1128,14 @@ nav.journal a:hover {
   transform: scale(1.08);
 }
 
+.related .sechead {
+  margin-top: 48px;
+}
+
+.related .post-list {
+  margin-top: 0;
+}
+
 /* Next / Prev navigation */
 .nextprev {
   margin-top: 48px;
@@ -1077,7 +1154,7 @@ nav.journal a:hover {
 }
 .nextprev .label {
   font-family: var(--font-mono, monospace);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
@@ -1242,12 +1319,12 @@ nav.journal a:hover {
   font-size: 0.75rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--terra-soft);
+  color: var(--terra);
   display: block;
   margin-top: 8px;
 }
 
-/* Compact post list: square thumbnail, one-line title, two-line excerpt.
+/* Compact post list: square thumbnail, title and excerpt of up to two lines each.
    Shared by the home page, category pages and tag pages. */
 .post-list {
   list-style: none;
@@ -1336,9 +1413,11 @@ nav.journal a:hover {
   letter-spacing: -0.015em;
   color: var(--ink);
   font-variation-settings: 'SOFT' 30, 'WONK' 1;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
   transition: color 0.15s ease;
 }
 
@@ -1360,10 +1439,10 @@ nav.journal a:hover {
 }
 
 .post-card-meta {
-  font-size: 0.71875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--terra-soft);
+  color: var(--terra);
   margin-top: 5px;
   line-height: 1.2;
   white-space: nowrap;
@@ -1499,6 +1578,51 @@ nav.journal a:hover {
   max-width: 54ch;
 }
 
+.jump-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 32px;
+}
+
+.jump-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-size: 0.875rem;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.jump-links a:hover {
+  border-color: var(--terra-soft);
+  color: var(--terra);
+}
+
+@media (max-width: 820px) {
+  .jump-links a {
+    min-height: 44px;
+  }
+}
+
+.place-group {
+  scroll-margin-top: 16px;
+}
+
+.place-group .post-list {
+  margin-top: 0;
+}
+
+.place-group .count {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
 .archive {
   margin-top: 40px;
 }
@@ -1615,7 +1739,7 @@ footer.site-footer nav {
   gap: 26px;
 }
 footer.site-footer a {
-  color: #75654f;
+  color: var(--muted);
   text-decoration: none;
   font-size: 0.875rem;
   letter-spacing: 0.04em;
@@ -1631,7 +1755,7 @@ footer.site-footer .fine {
   justify-content: space-between;
   gap: 16px;
   font-size: 0.8125rem;
-  color: #75654f;
+  color: var(--muted);
 }
 footer.site-footer .fine a {
   font-size: 0.8125rem;
@@ -1679,12 +1803,45 @@ footer.site-footer .fine a {
   font-family: var(--font-disp);
   font-weight: 600;
   font-size: 2.25rem;
+  line-height: 1.2;
   margin-top: 12px;
   font-variation-settings: 'SOFT' 30, 'WONK' 1;
 }
 .notfound p {
   color: var(--muted);
   margin-top: 14px;
+}
+
+.notfound-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.notfound-actions a,
+.notfound-actions button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--terra);
+  border-radius: 4px;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.notfound-actions a {
+  background: var(--terra);
+  color: #fff;
+}
+
+.notfound-actions button {
+  background: none;
+  color: var(--terra);
 }
 
 /* --------------------------------------------------------- responsive --- */
@@ -1767,6 +1924,139 @@ footer.site-footer .fine a {
   }
   nav.journal a {
     font-size: 0.8125rem;
+  }
+}
+
+/* Phones: one row with the logo, search and a menu button. Without scripting the menu
+   could never open, so the links simply wrap below the logo. */
+@media (max-width: 820px) and (scripting: enabled) {
+  header.masthead {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  /* One row is too shallow for the contours: they would only scratch across the buttons. */
+  header.masthead::before {
+    display: none;
+  }
+
+  header.masthead > .shell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  nav.journal {
+    margin: 0;
+    border: 0;
+    padding: 0;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  nav.journal ul {
+    display: none;
+    position: absolute;
+    top: calc(100% + 11px);
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 4px 20px 12px;
+    background: var(--sand);
+    border-bottom: 1px solid var(--rule);
+    box-shadow: 0 12px 24px rgba(42, 31, 23, 0.12);
+    text-align: left;
+  }
+
+  nav.journal .menu-toggle[aria-expanded='true'] ~ ul {
+    display: flex;
+  }
+
+  nav.journal ul a {
+    display: flex;
+    min-height: 44px;
+  }
+
+  .journal-search-btn,
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .journal-search-btn {
+    width: 44px;
+    padding: 0;
+    order: 1;
+  }
+
+  .journal-search-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .journal-search-btn span,
+  .journal-search-btn kbd {
+    display: none;
+  }
+
+  .menu-toggle {
+    order: 2;
+    padding: 0 10px;
+    background: none;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    font-family: var(--font-body);
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .menu-toggle[aria-expanded='true'] {
+    background: var(--sand-2);
+    border-color: var(--muted);
+  }
+
+  .brand {
+    gap: 8px;
+  }
+
+  .brand-name {
+    align-items: flex-start;
+  }
+
+  .brand-mark {
+    width: 64px;
+  }
+
+  .wordmark {
+    font-size: 1.3125rem;
+  }
+
+  .tagline {
+    margin-top: 3px;
+    letter-spacing: 0.02em;
+  }
+}
+
+@media (max-width: 380px) and (scripting: enabled) {
+  .brand-mark {
+    width: 48px;
+  }
+
+  .wordmark {
+    font-size: 1.125rem;
+  }
+
+  .tagline {
+    display: none;
   }
 }
 

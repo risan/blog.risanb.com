@@ -684,12 +684,12 @@ onBeforeUnmount(() => {
   background: var(--sunk);
   color: var(--ink-muted);
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
   cursor: pointer;
 }
 .close:hover {
-  color: var(--accent);
+  color: var(--terra-deep);
   border-color: var(--accent-soft);
 }
 
@@ -702,7 +702,7 @@ onBeforeUnmount(() => {
 .group {
   margin: 0.5rem 1rem 0.35rem;
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-muted);
@@ -758,7 +758,7 @@ onBeforeUnmount(() => {
   display: block;
   margin-top: 0.1rem;
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-muted);
@@ -798,7 +798,7 @@ mark {
   border-top: 1px solid var(--rule);
   background: var(--sunk);
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-muted);
@@ -806,7 +806,7 @@ mark {
 
 kbd {
   font-family: inherit;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
   border: 1px solid var(--rule);
   border-radius: 2px;
   background: var(--paper);

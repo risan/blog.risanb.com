@@ -28,6 +28,26 @@ export async function getStaticPaths() {
 
 const { category, entries } = Astro.props;
 const displayTitle = CATEGORY_LABELS[category] ?? category;
+
+// Travel is long enough to need places. A post goes in the first group whose tag it has.
+const places = [
+  { id: 'jawa-barat', name: 'Jawa Barat', tags: ['jawa-barat'] },
+  { id: 'yogyakarta', name: 'Yogyakarta', tags: ['yogyakarta'] },
+  { id: 'jakarta', name: 'Jakarta & Kepulauan Seribu', tags: ['jakarta'] },
+  { id: 'kalimantan', name: 'Kalimantan', tags: ['kalimantan-selatan', 'kalimantan'] },
+  { id: 'banten', name: 'Banten', tags: ['banten'] },
+  { id: 'eropa', name: 'Eropa', tags: ['stockholm', 'swedia', 'paris', 'france'] },
+];
+const placeOf = (post: Post) => places.find((place) => post.data.tags.some((tag) => place.tags.includes(tag)));
+const groups =
+  category === 'travel'
+    ? [...places, { id: 'tempat-lain', name: 'Tempat Lain', tags: [] }]
+        .map((place) => ({
+          ...place,
+          posts: entries.filter((post) => (placeOf(post)?.id ?? 'tempat-lain') === place.id),
+        }))
+        .filter((group) => group.posts.length > 0)
+    : [];
 ---
 
 <BaseLayout
@@ -49,6 +69,27 @@ const displayTitle = CATEGORY_LABELS[category] ?? category;
       <p class="lede">{entries.length} catatan dalam kategori ini.</p>
     </div>
 
-    <PostList posts={entries} twoColumn showCategory={false} />
+    {
+      groups.length > 0 ? (
+        <>
+          <nav class="jump-links" aria-label="Lompat ke daerah">
+            {groups.map((group) => (
+              <a href={`#${group.id}`}>{group.name}</a>
+            ))}
+          </nav>
+          {groups.map((group) => (
+            <section class="place-group" id={group.id}>
+              <div class="sechead">
+                <h2>{group.name}</h2>
+                <span class="count">{group.posts.length} catatan</span>
+              </div>
+              <PostList posts={group.posts} twoColumn showCategory={false} />
+            </section>
+          ))}
+        </>
+      ) : (
+        <PostList posts={entries} twoColumn showCategory={false} />
+      )
+    }
   </div>
 </BaseLayout>

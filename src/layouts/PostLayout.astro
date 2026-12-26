@@ -1,5 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import PostList from '../components/PostList.astro';
 import { getImage, Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import { categoryLabel, metaDescription, postHref } from '../lib/posts';
@@ -14,9 +15,10 @@ interface Props {
   wordCount: number;
   prev?: Post | undefined;
   next?: Post | undefined;
+  related: Post[];
 }
 
-const { post, wordCount, prev, next } = Astro.props;
+const { post, wordCount, prev, next, related } = Astro.props;
 const { title, date, lastmod, categories, tags, images, languageCode } = post.data;
 
 const fmt = (d: Date) =>
@@ -34,6 +36,15 @@ const cover = images[0];
 const ogImage = cover
   ? await getImage({ src: cover, width: 1200, format: 'jpeg', quality: 80 })
   : undefined;
+
+// The hero crops the cover, so the lightbox gets the whole photo.
+const fullCover = cover
+  ? await getImage({ src: cover, width: Math.min(2000, cover.width), format: 'webp' })
+  : undefined;
+
+const fiveYearsAgo = new Date();
+fiveYearsAgo.setUTCFullYear(fiveYearsAgo.getUTCFullYear() - 5);
+const isOldTravel = categories.includes('travel') && date <= fiveYearsAgo;
 
 const primaryCat = categories[0] ?? 'journal';
 const primaryCatLabel = categoryLabel(categories);
@@ -78,7 +89,21 @@ const structuredData = [
   {
     cover ? (
       <div class="hero">
-        <Image src={cover} width={1400} height={700} alt={title} loading="eager" fetchpriority="high" />
+        {/* The 2:1 file is cropped to a taller box on phones, so 100vw is too small there. The full
+            800px would push the largest paint past 2.5s; 600px at this quality stays under it. */}
+        <Image
+          src={cover}
+          width={1400}
+          height={700}
+          sizes="(min-width: 821px) max(100vw, 1120px), 600px"
+          quality={65}
+          alt={title}
+          loading="eager"
+          fetchpriority="high"
+        />
+        <button type="button" class="hero-zoom" data-cover-src={fullCover?.src} data-cover-alt={title}>
+          Lihat foto utuh
+        </button>
         <div class="caption">
           <a href={`/categories/${primaryCat}/`} class="cat-badge">
             {primaryCatLabel}
@@ -114,6 +139,13 @@ const structuredData = [
         <span>{minutes} menit baca</span>
       </div>
 
+      {isOldTravel && (
+        <p class="age-note">
+          Catatan ini ditulis tahun {date.getUTCFullYear()}. Harga, rute, dan jadwal yang disebut mungkin
+          sudah berubah.
+        </p>
+      )}
+
       <div class="journal-content">
         <slot />
       </div>
@@ -137,6 +169,15 @@ const structuredData = [
             <a href={`/tags/${t}/`}>#{t}</a>
           ))}
         </div>
+      )}
+
+      {related.length > 0 && (
+        <section class="related">
+          <div class="sechead">
+            <h2>Catatan Terkait</h2>
+          </div>
+          <PostList posts={related} />
+        </section>
       )}
 
       {/* Next / Prev navigation */}

@@ -6,7 +6,7 @@ categories: [travel]
 tags: [yogyakarta, indonesia, putih-abu]
 images: [./cover.jpg]
 ---
-![Jalan-Jalan di Malioboro](cover.jpg)
+![Belok ke Sleman](cover.jpg)
 
 Dari Jogja saya dan teman-teman secara mendadak memutuskan untuk melanjutkan perjalanan ke Sleman. Sleman merupakan salah satu kabupaten yang ada di provinsi Yogyakarta. Di Sleman kami singgah di rumah salah seorang kerabat dari Om Ega.
 

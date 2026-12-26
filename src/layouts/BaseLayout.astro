@@ -202,7 +202,10 @@ const clouds = [
           </span>
         </a>
         <nav class="journal" aria-label="Navigasi Utama">
-          <ul>
+          <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-menu">
+            Menu
+          </button>
+          <ul id="nav-menu">
             {
               nav.map((item) => (
                 <li>
@@ -212,32 +215,30 @@ const clouds = [
                 </li>
               ))
             }
-            <li>
-              <button
-                class="journal-search-btn"
-                type="button"
-                data-search-open
-                aria-label="Cari catatan (Command K)"
-              >
-                <svg
-                  width="13"
-                  height="13"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="11" cy="11" r="8"></circle>
-                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-                <span>Cari</span>
-                <kbd data-shortcut-label>Ctrl K</kbd>
-              </button>
-            </li>
           </ul>
+          <button
+            class="journal-search-btn"
+            type="button"
+            data-search-open
+            aria-label="Cari catatan (Command K)"
+          >
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span>Cari</span>
+            <kbd data-shortcut-label>Ctrl K</kbd>
+          </button>
         </nav>
       </div>
     </header>
@@ -361,29 +362,29 @@ const clouds = [
     </script>
 
     <script>
-      // Hovering the logo plays a small train clacking past: a CC0 clip, needing no credit,
-      // cut from https://freesound.org/people/Heigh-hoo/sounds/159156/. It stays under
-      // three seconds, so it needs no stop control (WCAG 1.4.2). Browsers allow sound only
-      // after the visitor has clicked or typed on the page, so hovers before that stay
-      // silent and fetch nothing.
-      let railcar: HTMLAudioElement | undefined;
+      const menuButton = document.querySelector<HTMLButtonElement>('.menu-toggle');
 
-      document.querySelector('.brand')?.addEventListener('mouseenter', () => {
-        if (navigator.userActivation?.hasBeenActive === false) {
-          return;
+      menuButton?.addEventListener('click', () => {
+        const open = menuButton.getAttribute('aria-expanded') === 'true';
+        menuButton.setAttribute('aria-expanded', String(!open));
+      });
+
+      document.addEventListener('click', (event) => {
+        if (!(event.target as Element).closest('nav.journal')) {
+          menuButton?.setAttribute('aria-expanded', 'false');
         }
+      });
 
-        if (!railcar) {
-          railcar = new Audio('/audio/train-passing.mp3');
-          railcar.volume = 0.45;
+      // On window, so it runs after the search palette has claimed its own Escape.
+      window.addEventListener('keydown', (event) => {
+        if (
+          event.key === 'Escape' &&
+          !event.defaultPrevented &&
+          menuButton?.getAttribute('aria-expanded') === 'true'
+        ) {
+          menuButton.setAttribute('aria-expanded', 'false');
+          menuButton.focus();
         }
-
-        if (!railcar.paused) {
-          return;
-        }
-
-        railcar.currentTime = 0;
-        railcar.play().catch(() => {});
       });
     </script>
 
