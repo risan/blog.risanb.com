@@ -2,7 +2,8 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostList from '../../components/PostList.astro';
-import type { Post } from '../../lib/posts';
+import { MIN_POSTS_TO_INDEX_TAG, type Post } from '../../lib/posts';
+import { breadcrumbs } from '../../lib/structured-data';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
@@ -26,9 +27,20 @@ export async function getStaticPaths() {
 }
 
 const { tag, entries } = Astro.props;
+const newest = entries.slice(0, 3).map((post) => post.data.title);
 ---
 
-<BaseLayout title={`#${tag} — Risan Bagja`} description={`Catatan dengan tag #${tag}.`}>
+<BaseLayout
+  title={`Catatan bertag #${tag} — Risan Bagja`}
+  description={`${entries.length} catatan Risan Bagja dengan tag #${tag}, antara lain: ${newest.join('; ')}.`}
+  noindex={entries.length < MIN_POSTS_TO_INDEX_TAG}
+  structuredData={[
+    breadcrumbs([
+      ['Tags', '/tags/'],
+      [`#${tag}`, `/tags/${tag}/`],
+    ]),
+  ]}
+>
   <div class="shell">
     <div class="page-head">
       <p style="margin-bottom: 8px;">

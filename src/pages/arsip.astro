@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { breadcrumbs } from '../lib/structured-data';
 
 const posts = (await getCollection('blog')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
@@ -23,6 +24,7 @@ const href = (id: string) => `/${id.replace(/\/index$/, '')}/`;
 <BaseLayout
   title="Arsip — Risan Bagja"
   description={`Semua catatan, jurnal, dan cerita perjalanan yang pernah ditulis. ${posts.length} catatan diterbitkan.`}
+  structuredData={[breadcrumbs([['Arsip', '/arsip/']])]}
 >
   <div class="shell" style="max-width: 860px;">
     <div class="page-head">

@@ -2,43 +2,65 @@
 import '../styles/global.css';
 import SearchModal from '../components/SearchModal.vue';
 import MediaLightbox from '../components/MediaLightbox.vue';
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import logoScene from '../assets/eiger/scene.webp';
 import logoTrain from '../assets/eiger/train.webp';
 import cloudHigh from '../assets/eiger/cloud-1.webp';
 import cloudLow from '../assets/eiger/cloud-2.webp';
 import cloudRight from '../assets/eiger/cloud-3.webp';
 import footerArt from '../assets/footer-art.webp';
+import loraFont from '@fontsource-variable/lora/files/lora-latin-wght-normal.woff2?url';
+import frauncesFont from '@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2?url';
+import { toJsonLd } from '../lib/structured-data';
 
 interface Props {
   title: string;
-  description?: string | undefined;
+  description: string;
   lang?: string | undefined;
   /**
    * Social/OG image. Anything carrying a `src` — an ImageMetadata for a
-   * bundle asset, or the result of getImage() for a resized card.
+   * bundle asset, or the result of getImage() for a resized card. Pages without
+   * one share the footer's train painting.
    */
-  ogImage?: { src: string } | undefined;
+  ogImage?: { src: string; alt: string } | undefined;
   /** Page type for OG. */
   ogType?: 'article' | 'website' | undefined;
   /** ISO date, for article:published_time. */
   published?: string | undefined;
+  /** ISO date, for article:modified_time. The sitemap's lastmod is read from it. */
+  modified?: string | undefined;
+  /** For article:section and article:tag. */
+  section?: string | undefined;
+  tags?: string[] | undefined;
+  /** Keeps the page out of search results and the sitemap; its links are still followed. */
+  noindex?: boolean | undefined;
+  /** schema.org nodes for this page. */
+  structuredData?: object[] | undefined;
   /** True on the 404 page: reports the address as a missing page instead of counting a view. */
   missing?: boolean | undefined;
 }
 
 const {
   title,
-  description = 'Jurnal dan catatan pribadi Risan Bagja.',
+  description,
   lang = 'id',
   ogImage,
   ogType = 'website',
   published,
+  modified,
+  section,
+  tags = [],
+  structuredData = [],
   missing = false,
+  noindex = missing,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const socialImage = ogImage ? new URL(ogImage.src, Astro.site) : undefined;
+const card = ogImage ?? {
+  src: (await getImage({ src: footerArt, width: 1200, height: 630, fit: 'cover', format: 'jpeg' })).src,
+  alt: 'Lukisan kereta melintasi jembatan di pegunungan bersalju',
+};
+const socialImage = new URL(card.src, Astro.site);
 const nav = [
   { href: '/categories/travel/', label: 'Perjalanan' },
   { href: '/categories/writing/', label: 'Tulisan' },
@@ -83,19 +105,34 @@ const clouds = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    {description && <meta name="description" content={description} />}
-    <link rel="canonical" href={canonical} />
+    <meta name="description" content={description} />
+    <meta
+      name="robots"
+      content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'}
+    />
+    {!missing && <link rel="canonical" href={canonical} />}
+    <link rel="preload" href={loraFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={frauncesFont} as="font" type="font/woff2" crossorigin />
 
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
     <meta property="og:url" content={canonical} />
-    {description && <meta property="og:description" content={description} />}
-    {socialImage && <meta property="og:image" content={socialImage} />}
-    <meta name="twitter:card" content={socialImage ? 'summary_large_image' : 'summary'} />
-    <meta name="twitter:title" content={title} />
-    {description && <meta name="twitter:description" content={description} />}
-    {socialImage && <meta name="twitter:image" content={socialImage} />}
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content="Risan Bagja" />
+    <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'id_ID'} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:alt" content={card.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@risanbagja" />
     {published && <meta property="article:published_time" content={published} />}
+    {modified && <meta property="article:modified_time" content={modified} />}
+    {section && <meta property="article:section" content={section} />}
+    {tags.map((tag) => <meta property="article:tag" content={tag} />)}
+    {
+      structuredData.length > 0 && (
+        <script is:inline type="application/ld+json" set:html={toJsonLd(structuredData)} />
+      )
+    }
 
     <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
     <link

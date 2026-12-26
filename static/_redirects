@@ -29,6 +29,13 @@
 # --- Gatsby-era photo gallery, now a category --------------------------------
 /photos/  /categories/photos/  301
 
+# --- Moved pages --------------------------------------------------------------
+/archive/  /arsip/  301
+/archive  /arsip/  301
+
+# --- Gatsby-era sitemap address, which crawlers still ask for -------------------
+/sitemap.xml  /sitemap-index.xml  301
+
 # --- Dropped posts ------------------------------------------------------------
 /farewell/  /  301
 

@@ -1,0 +1,10 @@
+# Response headers, read by Cloudflare Workers static assets at deploy time.
+
+# File names in /_astro/ carry a content hash, so a changed file gets a new address and
+# browsers may keep the old one forever. Cloudflare's default asks on every page view.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The workers.dev copy of the site must not compete with blog.risanb.com in search.
+https://:project.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex

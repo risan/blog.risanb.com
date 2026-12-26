@@ -2,7 +2,8 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostList from '../../components/PostList.astro';
-import { CATEGORY_LABELS, type Post } from '../../lib/posts';
+import { CATEGORY_DESCRIPTIONS, CATEGORY_LABELS, type Post } from '../../lib/posts';
+import { breadcrumbs } from '../../lib/structured-data';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
@@ -31,7 +32,13 @@ const displayTitle = CATEGORY_LABELS[category] ?? category;
 
 <BaseLayout
   title={`${displayTitle} — Risan Bagja`}
-  description={`Kumpulan catatan dalam kategori ${displayTitle}.`}
+  description={CATEGORY_DESCRIPTIONS[category] ?? `Kumpulan catatan dalam kategori ${displayTitle}.`}
+  structuredData={[
+    breadcrumbs([
+      ['Kategori', '/categories/'],
+      [displayTitle, `/categories/${category}/`],
+    ]),
+  ]}
 >
   <div class="shell">
     <div class="page-head">

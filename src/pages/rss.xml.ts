@@ -1,6 +1,7 @@
 import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
 import type { APIContext } from 'astro';
+import { excerpt, postHref } from '../lib/posts';
 
 export async function GET(context: APIContext) {
   const posts = (await getCollection('blog')).sort(
@@ -10,17 +11,17 @@ export async function GET(context: APIContext) {
   return rss({
     title: 'Risan Bagja',
     description:
-      'Tutorials and notes on web development, tooling, and the things I break along the way.',
-    // Hugo's feed lived at /index.xml; RSS readers and existing subscribers point
-    // there. Cloudflare redirects /index.xml -> /rss.xml so those keep working.
-    site: context.site ?? 'https://risanb.com',
+      'Jurnal pribadi, catatan perjalanan, dan cerita-cerita yang patut diingat dari Risan Bagja.',
+    site: context.site ?? 'https://blog.risanb.com',
+    xmlns: { atom: 'http://www.w3.org/2005/Atom' },
     items: posts.map((post) => ({
       title: post.data.title,
-      description: post.data.description ?? '',
+      description: excerpt(post),
       pubDate: post.data.date,
-      link: `/${post.id.replace(/\/index$/, '')}/`,
+      link: postHref(post.id),
       categories: [...post.data.categories, ...post.data.tags],
     })),
-    customData: '<language>en</language>',
+    customData:
+      '<language>id</language><atom:link href="https://blog.risanb.com/rss.xml" rel="self" type="application/rss+xml"/>',
   });
 }

@@ -1,4 +1,5 @@
 // @ts-check
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import vue from '@astrojs/vue';
 import sitemap from '@astrojs/sitemap';
@@ -32,7 +33,21 @@ export default defineConfig({
 
   integrations: [
     vue(),
-    sitemap(),
+    sitemap({
+      // The pages are already on disk here, so the sitemap follows what each one says
+      // about itself: a noindex page is left out, a post gives its own date. Other pages
+      // get no lastmod, because Google ignores the field once it proves inaccurate.
+      serialize(item) {
+        const file = new URL(`./dist${new URL(item.url).pathname}index.html`, import.meta.url);
+        const html = readFileSync(file, 'utf8');
+        if (/<meta name="robots" content="noindex/.test(html)) {
+          return undefined;
+        }
+
+        const modified = html.match(/<meta property="article:modified_time" content="([^"]+)"/)?.[1];
+        return modified ? { ...item, lastmod: modified } : item;
+      },
+    }),
     expressiveCode({
       // One theme, deliberately — see the note in src/lib/shiki-monograph.mjs.
       themes: [monographLight],
@@ -48,6 +63,7 @@ export default defineConfig({
     // Configured on the unified processor explicitly (Astro 7+ default processor is Sätteri).
     processor: unified({
       remarkPlugins: [remarkHugoShortcodes],
+      remarkRehype: { footnoteLabel: 'Catatan kaki', footnoteBackLabel: 'Kembali ke teks' },
       rehypePlugins: [
         [
           rehypeFigure,

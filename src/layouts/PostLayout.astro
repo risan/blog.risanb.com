@@ -2,7 +2,8 @@
 import BaseLayout from './BaseLayout.astro';
 import { getImage, Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import { categoryLabel } from '../lib/posts';
+import { categoryLabel, metaDescription, postHref } from '../lib/posts';
+import { blogPosting, breadcrumbs } from '../lib/structured-data';
 
 type Post = CollectionEntry<'blog'>;
 
@@ -16,7 +17,7 @@ interface Props {
 }
 
 const { post, wordCount, prev, next } = Astro.props;
-const { title, date, lastmod, description, categories, tags, images, languageCode } = post.data;
+const { title, date, lastmod, categories, tags, images, languageCode } = post.data;
 
 const fmt = (d: Date) =>
   d.toLocaleDateString('id-ID', {
@@ -36,6 +37,27 @@ const ogImage = cover
 
 const primaryCat = categories[0] ?? 'journal';
 const primaryCatLabel = categoryLabel(categories);
+
+const path = postHref(post.id);
+const description = metaDescription(post);
+const modified = updated ?? date;
+const structuredData = [
+  blogPosting({
+    path,
+    title,
+    description,
+    language: languageCode,
+    published: date,
+    modified,
+    image: ogImage?.src,
+    section: primaryCatLabel,
+    tags,
+  }),
+  breadcrumbs([
+    [primaryCatLabel, `/categories/${primaryCat}/`],
+    [title, path],
+  ]),
+];
 ---
 
 <BaseLayout
@@ -43,8 +65,12 @@ const primaryCatLabel = categoryLabel(categories);
   {description}
   lang={languageCode}
   ogType="article"
-  {ogImage}
+  ogImage={ogImage && { src: ogImage.src, alt: title }}
   published={date.toISOString()}
+  modified={modified.toISOString()}
+  section={primaryCatLabel}
+  {tags}
+  {structuredData}
 >
   {/* Reading progress bar */}
   <div id="progress" class="progress" style="width: 0%" aria-hidden="true"></div>
@@ -52,7 +78,7 @@ const primaryCatLabel = categoryLabel(categories);
   {
     cover ? (
       <div class="hero">
-        <Image src={cover} width={1400} height={700} alt={title} loading="eager" />
+        <Image src={cover} width={1400} height={700} alt={title} loading="eager" fetchpriority="high" />
         <div class="caption">
           <a href={`/categories/${primaryCat}/`} class="cat-badge">
             {primaryCatLabel}

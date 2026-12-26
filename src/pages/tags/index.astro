@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TagIcon from '../../components/TagIcon.astro';
+import { breadcrumbs } from '../../lib/structured-data';
 
 const posts = await getCollection('blog');
 
@@ -12,7 +13,11 @@ for (const post of posts) {
 const sorted = [...terms.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 ---
 
-<BaseLayout title="Tags — Risan Bagja" description="Jelajahi catatan berdasarkan tag.">
+<BaseLayout
+  title="Tags — Risan Bagja"
+  description={`Jelajahi catatan Risan Bagja lewat ${sorted.length} tag, dari ${sorted.slice(0, 5).map(([name]) => `#${name}`).join(', ')}, dan lainnya.`}
+  structuredData={[breadcrumbs([['Tags', '/tags/']])]}
+>
   <div class="shell" style="max-width: 860px;">
     <div class="page-head">
       <h1>Tags</h1>

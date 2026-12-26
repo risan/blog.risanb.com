@@ -10,6 +10,15 @@ export const CATEGORY_LABELS: Record<string, string> = {
   photos: 'Foto',
 };
 
+/** What search results say about each category page. */
+export const CATEGORY_DESCRIPTIONS: Record<string, string> = {
+  travel:
+    'Cerita perjalanan Risan Bagja: Karimunjawa, Ujung Genteng, Jogja, Pulau Tidung, Kalimantan Selatan, hingga Stockholm.',
+  writing: 'Tulisan Risan Bagja: cerita pendek, puisi, ulasan buku dan film, serta hal-hal yang patut diingat.',
+  journal: 'Catatan harian Risan Bagja: masa sekolah dan kuliah, bersepeda, buku yang dibaca, dan kejadian sehari-hari.',
+  photos: 'Foto-foto Risan Bagja dari Stockholm, Swedia: Gamla Stan, Södermalm, Djurgården, dan musim dingin yang bersalju.',
+};
+
 /** A bundle directory ('foo/index') and a flat file ('foo') share one URL. */
 export const postHref = (id: string) => `/${id.replace(/\/index$/, '')}/`;
 
@@ -25,16 +34,37 @@ export const categoryLabel = (categories: string[]) => {
   return CATEGORY_LABELS[first.toLowerCase()] ?? first;
 };
 
-/** Long enough to fill two clamped lines; CSS does the visible truncation. */
-export const excerpt = (post: Post) => {
-  if (post.data.description) {
-    return post.data.description;
+/** Cut at a word boundary, so a snippet never ends mid-word. */
+const truncate = (text: string, maxLength: number) => {
+  if (text.length <= maxLength) {
+    return text;
   }
 
-  let text = toPlainText(post.body ?? '');
-  if (text.toLowerCase().startsWith(post.data.title.toLowerCase())) {
-    text = text.slice(post.data.title.length).trim();
-  }
-
-  return text.length > 220 ? `${text.slice(0, 220).trim()}…` : text;
+  const words = text.slice(0, maxLength);
+  const cut = words.slice(0, words.lastIndexOf(' ')).replace(/[\s,;:—-]+$/, '');
+  return /[.!?…]$/.test(cut) ? cut : `${cut}…`;
 };
+
+/**
+ * The post's own description, or its opening prose. Images, headings and footnote
+ * markers are dropped first: nearly every post opens with its cover, whose alt text
+ * only repeats the title.
+ */
+export const excerpt = (post: Post, maxLength = 220) => {
+  if (post.data.description) {
+    return truncate(post.data.description, maxLength);
+  }
+
+  const prose = (post.body ?? '')
+    .replace(/^\s*!\[.*$/gm, '')
+    .replace(/^#{1,6}\s.*$/gm, '')
+    .replace(/\[\^[^\]]+\]:?/g, '');
+
+  return truncate(toPlainText(prose), maxLength);
+};
+
+/** Google shows roughly this much of a description before cutting it. */
+export const metaDescription = (post: Post) => excerpt(post, 158);
+
+/** A tag page with fewer posts than this only repeats them, so search engines skip it. */
+export const MIN_POSTS_TO_INDEX_TAG = 3;
