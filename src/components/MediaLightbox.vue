@@ -73,6 +73,9 @@ const slideBottomPadding = computed(() => {
 });
 
 const containerRef = ref<HTMLDivElement | null>(null);
+const closeButtonRef = ref<HTMLButtonElement | null>(null);
+// The tile, image or button that opened the lightbox; focus goes back there on close.
+let opener: HTMLElement | null = null;
 const imageViewportRef = ref<HTMLDivElement | null>(null);
 const carouselTrackRef = ref<HTMLDivElement | null>(null);
 const thumbnailStripRef = ref<HTMLDivElement | null>(null);
@@ -90,7 +93,9 @@ function openLightbox(options: {
   isSingle?: boolean;
   showThumbnails?: boolean;
   loop?: boolean;
+  opener: HTMLElement;
 }) {
+  opener = options.opener;
   items.value = options.items;
   currentIndex.value = Math.max(0, Math.min(options.startIndex ?? 0, options.items.length - 1));
   isSingle.value = !!options.isSingle;
@@ -103,6 +108,7 @@ function openLightbox(options: {
   document.body.style.overflow = 'hidden';
 
   nextTick(() => {
+    closeButtonRef.value?.focus();
     scrollToActiveThumbnail();
   });
 }
@@ -110,6 +116,7 @@ function openLightbox(options: {
 function closeLightbox() {
   isOpen.value = false;
   document.body.style.overflow = '';
+  opener?.focus();
 }
 
 function next() {
@@ -384,11 +391,32 @@ function handleSwipeEnd() {
   }
 }
 
+function trapFocus(e: KeyboardEvent) {
+  const stops = [...(containerRef.value?.querySelectorAll<HTMLElement>('button, video, iframe') ?? [])].filter(
+    (el) => el.getClientRects().length > 0,
+  );
+  const at = stops.indexOf(document.activeElement as HTMLElement);
+  const step = e.shiftKey ? -1 : 1;
+
+  e.preventDefault();
+  stops[at === -1 ? 0 : (at + step + stops.length) % stops.length]?.focus();
+}
+
 // Keyboard navigation
 function onKeyDown(e: KeyboardEvent) {
-  if (!isOpen.value) return;
+  if (!isOpen.value) {
+    const target = e.target as HTMLElement;
+    if ((e.key === 'Enter' || e.key === ' ') && target.matches?.('[data-zoomable]')) {
+      e.preventDefault();
+      target.click();
+    }
 
-  if (e.key === 'Escape') {
+    return;
+  }
+
+  if (e.key === 'Tab') {
+    trapFocus(e);
+  } else if (e.key === 'Escape') {
     closeLightbox();
   } else if (e.key === 'ArrowRight') {
     next();
@@ -403,10 +431,70 @@ function onKeyDown(e: KeyboardEvent) {
   }
 }
 
+const STANDALONE_IMAGES = '.journal-content figure img, .journal-content > img';
+
+/** An image that links to an ordinary page stays a link. */
+function linksToPage(img: HTMLImageElement) {
+  const link = img.closest('a');
+  return !!link?.href && !/\.(jpe?g|png|gif|webp|avif|svg)(\?.*)?$/i.test(link.href);
+}
+
+function makeButton(el: HTMLElement, label: string) {
+  el.tabIndex = 0;
+  el.setAttribute('role', 'button');
+  el.setAttribute('aria-label', label);
+  el.dataset.zoomable = '';
+}
+
+// Done here and not in the markup: without scripting these do nothing, so they are not buttons.
+function makeZoomable() {
+  const tiles = '.journal-content .media-gallery .gallery-item:not(.hidden-gallery-item)';
+  for (const tile of document.querySelectorAll<HTMLElement>(tiles)) {
+    const caption =
+      tile.querySelector('figcaption')?.textContent?.trim() || tile.querySelector('img')?.alt || '';
+    const action = tile.querySelector('video, iframe') ? 'Putar video' : 'Perbesar foto';
+    const more = tile.querySelector('.gallery-more-badge')?.getAttribute('aria-label');
+
+    makeButton(tile, `${action}${caption ? `: ${caption}` : ''}${more ? ` (dan ${more})` : ''}`);
+    tile.querySelector('iframe, video')?.setAttribute('tabindex', '-1');
+  }
+
+  for (const img of document.querySelectorAll<HTMLImageElement>(STANDALONE_IMAGES)) {
+    if (img.closest('.media-gallery') || linksToPage(img)) {
+      continue;
+    }
+
+    const caption = img.closest('figure')?.querySelector('figcaption')?.textContent?.trim() || img.alt;
+    makeButton(img, `Perbesar foto${caption ? `: ${caption}` : ''}`);
+  }
+}
+
 // Auto-discovery of standalone images and galleries in page
 function handlePageClick(e: MouseEvent) {
   const target = e.target as HTMLElement | null;
   if (!target) return;
+
+  const cover = target.closest<HTMLElement>('[data-cover-src]');
+  if (cover) {
+    const caption = document.querySelector('.cover-caption')?.textContent?.trim();
+
+    openLightbox({
+      items: [
+        {
+          id: 'cover',
+          type: 'image',
+          src: cover.dataset.coverSrc ?? '',
+          alt: cover.dataset.coverAlt,
+          caption,
+        },
+      ],
+      isSingle: true,
+      showThumbnails: false,
+      loop: false,
+      opener: cover,
+    });
+    return;
+  }
 
   // 1. Check if clicked inside a .media-gallery (or badge)
   const galleryEl = target.closest<HTMLElement>('.media-gallery');
@@ -470,15 +558,15 @@ function handlePageClick(e: MouseEvent) {
       isSingle: false,
       showThumbnails: thumbOpt,
       loop: loopOpt,
+      opener: itemEl,
     });
     return;
   }
 
   // 2. Check if clicked a standalone image in .journal-content
-  const figureImg = target.closest<HTMLImageElement>('.journal-content figure img, .journal-content > img');
+  const figureImg = target.closest<HTMLImageElement>(STANDALONE_IMAGES);
   if (figureImg) {
-    const link = figureImg.closest('a');
-    if (link && link.href && !/\.(jpe?g|png|gif|webp|avif|svg)(\?.*)?$/i.test(link.href)) {
+    if (linksToPage(figureImg)) {
       return;
     }
     e.preventDefault();
@@ -507,11 +595,13 @@ function handlePageClick(e: MouseEvent) {
       isSingle: true,
       showThumbnails: false,
       loop: false,
+      opener: figureImg,
     });
   }
 }
 
 onMounted(() => {
+  makeZoomable();
   window.addEventListener('keydown', onKeyDown);
   document.addEventListener('click', handlePageClick, { capture: true });
 });
@@ -527,6 +617,9 @@ onBeforeUnmount(() => {
   <div
     v-if="isOpen && currentItem"
     ref="containerRef"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Penampil foto"
     class="fixed inset-0 z-[9999] flex flex-col bg-[#090807]/86 backdrop-blur-md select-none text-white font-sans transition-opacity duration-200"
     @wheel="onWheel"
     @mousedown="onMouseDown"
@@ -534,6 +627,11 @@ onBeforeUnmount(() => {
     @touchmove="onTouchMove"
     @touchend="onTouchEnd"
   >
+    <p class="sr-only" aria-live="polite">
+      {{ currentItem.type === 'image' ? 'Foto' : 'Video' }} {{ currentIndex + 1 }} dari {{ items.length }}:
+      {{ currentItem.caption || currentItem.alt }}
+    </p>
+
     <!-- Top Bar: Counter & Essential Controls (No gradients) -->
     <header
       class="relative z-20 flex items-center justify-between px-4 sm:px-6 py-3 bg-transparent"
@@ -610,6 +708,7 @@ onBeforeUnmount(() => {
 
         <!-- Close -->
         <button
+          ref="closeButtonRef"
           type="button"
           class="p-2 ml-1 rounded bg-white/10 hover:bg-[#b4552d] active:bg-[#924220] transition cursor-pointer text-white"
           aria-label="Tutup"
@@ -662,6 +761,7 @@ onBeforeUnmount(() => {
         <!-- Previous Slide: large and right next to current slide -->
         <div
           v-if="prevItem"
+          aria-hidden="true"
           class="absolute inset-0 flex flex-col pointer-events-none select-none px-2 pt-2 sm:px-4 sm:pt-4"
           :class="slideBottomPadding"
           style="transform: translate3d(calc(-100% - 24px), 0, 0);"
@@ -762,6 +862,7 @@ onBeforeUnmount(() => {
         <!-- Next Slide: large and right next to current slide -->
         <div
           v-if="nextItem"
+          aria-hidden="true"
           class="absolute inset-0 flex flex-col pointer-events-none select-none px-2 pt-2 sm:px-4 sm:pt-4"
           :class="slideBottomPadding"
           style="transform: translate3d(calc(100% + 24px), 0, 0);"
@@ -924,6 +1025,12 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+/* The page's terracotta ring is faint on the dark backdrop. */
+button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
 .no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;
