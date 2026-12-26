@@ -369,6 +369,12 @@ const clouds = [
         menuButton.setAttribute('aria-expanded', String(!open));
       });
 
+      document.addEventListener('click', (event) => {
+        if (!(event.target as Element).closest('nav.journal')) {
+          menuButton?.setAttribute('aria-expanded', 'false');
+        }
+      });
+
       // On window, so it runs after the search palette has claimed its own Escape.
       window.addEventListener('keydown', (event) => {
         if (

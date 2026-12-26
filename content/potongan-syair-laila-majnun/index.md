@@ -6,7 +6,7 @@ categories: [writing]
 tags: [puisi, buku]
 images: [./cover.jpg]
 ---
-![Asyiknya Kuliah di Bandung](cover.jpg)
+![Potongan Syair Laila Majnun](cover.jpg)
 
 Setiap hembusan angin membawa harummu untukku;\
 Setiap kicauan burung mendendangkan namamu untukku;\

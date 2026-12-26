@@ -6,7 +6,7 @@ categories: [journal]
 tags: [kuliner]
 images: [./cover.jpg]
 ---
-![Wisata Kuda dan Warung Liwet Paku Haji](cover.jpg)
+![Wisata Kuda & Warung Liwet Paku Haji](cover.jpg)
 
 Whoaaa... (sayah bangun tidur). Tidur yang cukup kenyang buat saya karena semalam tidak ada lagi missed call ataupun SMS nyasar. Ditambah lagi habis nonton Arsenal yang diserang terus ama Bolton tadi malem (**red:** 18 Maret 2007).
 

@@ -89,12 +89,14 @@ const structuredData = [
   {
     cover ? (
       <div class="hero">
-        {/* The 2:1 file is cropped to the box, so on narrow screens its height sets the width needed. */}
+        {/* The 2:1 file is cropped to a taller box on phones, so 100vw is too small there. The full
+            800px would push the largest paint past 2.5s; 600px at this quality stays under it. */}
         <Image
           src={cover}
           width={1400}
           height={700}
-          sizes="(min-width: 821px) max(100vw, 1120px), 800px"
+          sizes="(min-width: 821px) max(100vw, 1120px), 600px"
+          quality={65}
           alt={title}
           loading="eager"
           fetchpriority="high"
