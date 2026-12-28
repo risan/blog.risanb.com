@@ -23,7 +23,7 @@ live on here — the old URLs are handled by `static/_redirects`.
 
 ## Requirements
 
-Node 20.3+ (see `.node-version`). npm.
+Node 22.19+ (see `.node-version`). npm.
 
 `.node-version` rather than `.tool-versions` on purpose: Workers Builds detects a
 `.tool-versions` file and tries to install its contents, but the build image only
@@ -104,13 +104,12 @@ npm run build
 npm run cf:deploy
 ```
 
-Build settings, if configuring a CI/CD integration rather than deploying
-manually:
+Cloudflare Workers Builds deploys every push to `main` with these settings:
 
 | Setting | Value |
 | --- | --- |
 | Build command | `npm run build` |
-| Output directory | `dist` |
+| Deploy command | `npm run cf:deploy` |
 
 Two things `cloudflare.config.ts` deliberately does **not** do:
 

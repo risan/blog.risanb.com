@@ -14,7 +14,7 @@
 #
 # These redirects are applied by the static-assets layer. They are SKIPPED for
 # any request a Worker script handles, which is why cloudflare.config.ts deliberately
-# defines no `main` script and no `run_worker_first`.
+# defines no `entrypoint` script and no `runWorkerFirst`.
 #
 # Source: the 13 URLs in blog.risanb.com/sitemap.xml while Gatsby was live
 # (2026-09-21 snapshot in scripts/legacy-urls.txt). Two shapes, both handled:
