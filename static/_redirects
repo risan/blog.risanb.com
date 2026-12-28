@@ -13,8 +13,8 @@
 # and a future rule could quietly become unreachable.
 #
 # These redirects are applied by the static-assets layer. They are SKIPPED for
-# any request a Worker script handles, which is why wrangler.jsonc deliberately
-# defines no `main` script and no `run_worker_first`.
+# any request a Worker script handles, which is why cloudflare.config.ts deliberately
+# defines no `entrypoint` script and no `runWorkerFirst`.
 #
 # Source: the 13 URLs in blog.risanb.com/sitemap.xml while Gatsby was live
 # (2026-09-21 snapshot in scripts/legacy-urls.txt). Two shapes, both handled:

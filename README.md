@@ -23,7 +23,7 @@ live on here — the old URLs are handled by `static/_redirects`.
 
 ## Requirements
 
-Node 20.3+ (see `.node-version`). npm.
+Node 22.19+ (see `.node-version`). npm.
 
 `.node-version` rather than `.tool-versions` on purpose: Workers Builds detects a
 `.tool-versions` file and tries to install its contents, but the build image only
@@ -42,7 +42,7 @@ npm run preview      # serve dist/
 npm run check        # astro check + vue-tsc
 npm run check:site   # verify dist/ (links, redirects, legacy URLs)
 npm run test:river   # unit tests for the homepage river's world, camera, drift and fish logic
-npx wrangler deploy  # ship dist/ to Cloudflare Workers
+npm run cf:deploy  # ship dist/ to Cloudflare Workers
 ```
 
 `npm run check:site` is the one that matters before a deploy. It asserts every
@@ -61,7 +61,7 @@ src/lib/               remark/rehype plugins, Shiki theme, text helpers
 src/scripts/river/     the homepage river: raw WebGL2 scene in a tilted isometric view, loaded only near the viewport
 static/                favicon, robots.txt, _redirects, _headers, river/ textures
 scripts/check-site.mjs post-build verification
-wrangler.jsonc         Cloudflare Workers deploy config (static assets only)
+cloudflare.config.ts         Cloudflare Workers deploy config (static assets only)
 ```
 
 ## SEO
@@ -101,27 +101,25 @@ are billed.
 
 ```sh
 npm run build
-npx wrangler deploy
+npm run cf:deploy
 ```
 
-Build settings, if configuring a CI/CD integration rather than deploying
-manually:
+Cloudflare Workers Builds deploys every push to `main` with these settings:
 
 | Setting | Value |
 | --- | --- |
 | Build command | `npm run build` |
-| Output directory | `dist` |
+| Deploy command | `npm run cf:deploy` |
 
-Two things `wrangler.jsonc` deliberately does **not** do:
+Two things `cloudflare.config.ts` deliberately does **not** do:
 
-- **No `main` script.** Redirects in `dist/_redirects` are applied by the
+- **No `entrypoint` script.** Redirects in `dist/_redirects` are applied by the
   static-assets layer and are *skipped* for any request a Worker script handles.
   Adding a Worker would silently disable every legacy-URL redirect.
-- **No `run_worker_first`**, for the same reason.
+- **No `runWorkerFirst`**, for the same reason.
 
-`html_handling: "auto-trailing-slash"` matches the build's `trailingSlash:
+`htmlHandling: 'auto-trailing-slash'` matches the build's `trailingSlash:
 "always"` + `format: "directory"`, so `/foo` 307s to `/foo/` and the served URL
 always matches the canonical URL in the sitemap.
 
-The custom domain (`blog.risanb.com`) is bound under the Worker's
-*Settings → Domains & Routes* in the Cloudflare dashboard.
+The custom domain (`blog.risanb.com`) is set in `cloudflare.config.ts`.
