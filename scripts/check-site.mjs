@@ -80,7 +80,7 @@ for (const file of files) {
   // Only the 404 page reports a missing page; every other page counts a view.
   const trackers = html.match(/<script[^>]*\bdata-site=[^>]*>/g) ?? [];
   const isNotFound = page === '404.html';
-  const expected = `<script defer src="https://stats.risanb.com/script.js" data-site="blog.risanb.com"${isNotFound ? ' data-auto="false" data-missing' : ''}>`;
+  const expected = `<script defer src="https://patrol.risanb.com/script.js" data-site="blog.risanb.com"${isNotFound ? ' data-auto="false" data-missing' : ''}>`;
 
   // Pages that only redirect have no analytics script.
   if (!html.includes('http-equiv="refresh"') && trackers.join('\n') !== expected) {
