@@ -15,7 +15,8 @@
     "check:site": "node scripts/check-site.mjs dist",
     "test:lib": "node --test scripts/*.test.mjs",
     "test:river": "node --test src/scripts/river/world.test.ts src/scripts/river/camera.test.ts src/scripts/river/drift.test.ts src/scripts/river/fish.test.ts src/scripts/river/quality.test.ts",
-    "test:viaduct": "node --test src/scripts/viaduct/track.test.ts src/scripts/viaduct/terrain.test.ts src/scripts/viaduct/train.test.ts src/scripts/viaduct/scenery.test.ts src/scripts/viaduct/camera.test.ts src/scripts/viaduct/treeMesh.test.ts src/scripts/viaduct/liveryLayout.test.ts src/scripts/viaduct/trainMesh.test.ts src/scripts/viaduct/viaductMesh.test.ts src/scripts/viaduct/village.test.ts"
+    "test:viaduct": "node --test src/scripts/viaduct/track.test.ts src/scripts/viaduct/terrain.test.ts src/scripts/viaduct/train.test.ts src/scripts/viaduct/scenery.test.ts src/scripts/viaduct/camera.test.ts src/scripts/viaduct/treeMesh.test.ts src/scripts/viaduct/liveryLayout.test.ts src/scripts/viaduct/trainMesh.test.ts src/scripts/viaduct/viaductMesh.test.ts src/scripts/viaduct/village.test.ts",
+    "cf:deploy": "cf deploy ./dist"
   },
   "engines": {
     "node": ">=20.3.0"
@@ -42,8 +43,8 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
     "@types/three": "^0.186.0",
+    "cf": "^1.4.0",
     "typescript": "^5.9.3",
-    "vue-tsc": "^3.1.1",
-    "wrangler": "^4.135.0"
+    "vue-tsc": "^3.1.1"
   }
 }
